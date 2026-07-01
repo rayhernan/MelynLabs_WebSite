@@ -126,6 +126,83 @@ Patrones canónicos:
 
 ---
 
-## 8. Revisión
+## 8. Ejemplos concretos por negocio
+
+> Todos los ejemplos respetan las políticas de organización: consultas por registro, sin extracción masiva del CRM, resguardo de datos personales y salida dentro de la organización.
+
+### 8.1 Intralix — Ventas / CRM / Pipeline
+
+**A. Vigilancia de oportunidades estancadas (owner-scoped)**
+- **Tipo:** `CronCreate` diario, 8:30 h.
+- **Prompt:** "Revisa las oportunidades del pipeline **cuyo owner soy yo** con última actividad > 10 días y monto > $50k MXN. Devuelve máximo 5, ordenadas por monto descendente, con el siguiente paso sugerido para cada una. Si no hay ninguna, responde 'sin pendientes' y termina."
+- **Salida esperada:** lista corta accionable, uso interno.
+- **Guardas:** consulta por registro (owner = usuario), no volcado del CRM completo.
+- **Cierre:** manual (`CronDelete`) o cuando el usuario cambie de rol.
+
+**B. Follow-up post-reunión comercial**
+- **Tipo:** `ScheduleWakeup` dinámico, disparado tras cada evento de calendario etiquetado `[Ventas]`.
+- **Prompt:** "Con base en el evento de calendario recién finalizado y las notas asociadas, genera un borrador de correo de seguimiento en español formal, incluyendo próximos pasos y fecha tentativa de cierre. Guárdalo como *draft* en Gmail, no lo envíes."
+- **Salida esperada:** draft listo para revisión humana.
+- **Guardas:** nunca envía autónomamente — supervisión humana obligatoria antes de salir.
+
+**C. Snapshot de forecast semanal (personal)**
+- **Tipo:** `/loop` con cron `viernes 17:00`.
+- **Prompt:** "Genera mi snapshot semanal de forecast: oportunidades movidas de etapa esta semana, altas nuevas, cerradas ganadas/perdidas. Formato: tabla markdown, máximo 15 filas, sin exportar datos de clientes fuera de la organización."
+- **Guardas:** output se queda en la sesión / archivo interno; nada se comparte externo sin autorización.
+
+**D. Alerta de lead sin respuesta**
+- **Tipo:** `ScheduleWakeup` cada 6 h en horario laboral.
+- **Prompt:** "Revisa mis conversaciones activas de prospección (correo y WhatsApp con etiqueta `Lead-activo`). Si algún lead lleva > 48 h sin mi respuesta y su última mensaje contiene una pregunta, avísame con el nombre y una respuesta sugerida. Si no aplica, termina en silencio."
+- **Condición de salida:** el lead pasa a etapa `Cerrado` o `Descartado`.
+
+---
+
+### 8.2 Melyn Labs — Audio high-end (parlantes open baffle, marca 100% mexicana)
+
+**A. Monitor de menciones en redes sociales**
+- **Tipo:** `CronCreate` diario, 9:00 h.
+- **Prompt:** "Busca menciones nuevas de 'Melyn Labs', 'Melyn B4', 'open baffle México' en Facebook, Instagram y YouTube publicadas en las últimas 24 h. Resume las accionables (preguntas de clientes, reviews, quejas) y separa las meramente informativas. Máximo 8 entradas."
+- **Uso:** priorizar respuesta comunitaria.
+- **Guardas:** contenido público únicamente; no se difunde el resumen fuera de la organización.
+
+**B. Recordatorio de cotizaciones pendientes**
+- **Tipo:** `ScheduleWakeup` cada 4 h en horario comercial.
+- **Prompt:** "Revisa las conversaciones de WhatsApp Business e email `info@melynlabs.com` con la etiqueta `Cotización-solicitada`. Si alguna lleva > 6 h sin respuesta del equipo, avísame con nombre del prospecto, modelo consultado (B4 u otro) y el resumen de la solicitud. Termina en silencio si todo está atendido."
+- **Salida esperada:** ping accionable, no acción autónoma.
+
+**C. Vigilancia de reviews en medios especializados**
+- **Tipo:** `/loop 24h`.
+- **Prompt:** "Busca artículos, videos o hilos nuevos en medios de audiófilos (mono&stereo, Audiogon, ASR, foros HiFi en español) que mencionen 'Melyn Labs' o 'B4 open baffle'. Devuelve enlace, autor, sentimiento (positivo/negativo/neutral) y una cita breve. Si no hay novedades, termina."
+- **Uso:** insumo para marketing y respuesta a reviews.
+
+**D. Health-check del sitio melynlabs.com**
+- **Tipo:** `ScheduleWakeup` cada 30 min.
+- **Prompt:** "Haz un HEAD a https://melynlabs.com y verifica: (a) status 200, (b) que la cadena 'Melyn Labs' esté en el HTML de la home, (c) tiempo de respuesta < 3 s. Solo avísame si algo falla; si todo está bien, termina en silencio."
+- **Cierre:** manual cuando termine ventana crítica (lanzamiento, campaña).
+- **Nota:** loop con condición "no hagas nada si nada cambió" — evita ruido.
+
+**E. Alerta de inventario bajo de componentes (producción)**
+- **Tipo:** `CronCreate` lunes, miércoles y viernes 8:00 h.
+- **Prompt:** "Revisa el archivo interno `inventario_componentes.xlsx`. Lista los materiales críticos (transductores, tablero MDF, terminales, cableado) cuyo stock esté por debajo del umbral de reorden. Devuelve tabla con SKU, stock actual, umbral y proveedor sugerido. Si no hay faltantes, termina."
+- **Guardas:** archivo interno; no salir de la organización.
+
+**F. Recordatorio de contenido para redes**
+- **Tipo:** `CronCreate` lunes 10:00 h.
+- **Prompt:** "Propón 3 ideas de contenido para esta semana en Instagram y YouTube alineadas a la línea editorial de Melyn Labs (Ultra High End, made-in-México, técnica de open baffle). Incluye hook, formato (reel/foto/video largo) y CTA. Marcarlas como propuesta para revisión humana."
+- **Guardas:** contenido público requiere revisión previa antes de publicar (política Intralix).
+
+---
+
+## 9. Revisión
 
 Este manual se revisa cada 6 meses o ante cambios mayores en Claude Code. Responsable: Admin de Claude Teams Intralix.
+
+---
+
+## Fuentes
+
+- [MelynLabs — sitio oficial](https://melynlabs.com/)
+- [Melyn Labs 100% Mexicana — Ultra High End (YouTube)](https://www.youtube.com/watch?v=eTDSR1C_oA4)
+- [Melyn Labs B4 Speakers — mono&stereo](https://www.monoandstereo.com/melyn-labs-b4-speakers/)
+- [Melyn Labs — Facebook](https://www.facebook.com/MelynLabs/)
+- [Melyn Labs — Instagram](https://www.instagram.com/melynlabsoficial/reels/)
